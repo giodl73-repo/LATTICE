@@ -7,7 +7,7 @@
       "label": "Harness event capture and replay",
       "path": "projects/witness",
       "source": "https://github.com/giodl73-repo/LATTICE/tree/main/projects/witness",
-      "workbench": "https://giodl73-repo.github.io/WITNESS/"
+      "workbench": "https://giodl73-repo.github.io/LATTICE/witness/"
     }
   ]
 }
