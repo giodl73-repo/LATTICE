@@ -1,5 +1,9 @@
 # LATTICE
 
+**Project portfolio.** Context algebra and auditable harness replay. Projects include WITNESS. Start with the [project catalog](projects/README.md) for source and workbenches.
+
+[Project integration](PROJECT_INTEGRATION.md) · [Review roles](.roles/ROLE.md) · [License and source rights](LICENSE)
+
 **Auditable context algebra for AI systems.**
 
 LATTICE models context as typed grains, bonds, closed cuts, frontiers, budgets,
@@ -25,7 +29,7 @@ Sources → FLETCH → MDCROP → LATTICE → WITNESS
 | Repo | Responsibility |
 |------|----------------|
 | [FLETCH](https://github.com/giodl73-repo/FLETCH) | Acquire, verify, cache, partition, and bundle source material. |
-| [MDCROP](https://github.com/giodl73-repo/MDCROP) | Index and select bounded, provenance-aware candidate context. |
+| [MDCROP](https://github.com/giodl73-repo/MDVIEW/tree/main/projects/mdcrop) | Index and select bounded, provenance-aware candidate context. |
 | **LATTICE** | Apply closure, meet/join, budgets, frontiers, packs, and receipts. |
 | [WITNESS](projects/witness/) | Capture harness events, checkpoints, context deltas, and deterministic replay. |
 
