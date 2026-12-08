@@ -27,7 +27,7 @@ Sources → FLETCH → MDCROP → LATTICE → WITNESS
 | [FLETCH](https://github.com/giodl73-repo/FLETCH) | Acquire, verify, cache, partition, and bundle source material. |
 | [MDCROP](https://github.com/giodl73-repo/MDCROP) | Index and select bounded, provenance-aware candidate context. |
 | **LATTICE** | Apply closure, meet/join, budgets, frontiers, packs, and receipts. |
-| [WITNESS](https://github.com/giodl73-repo/WITNESS) | Capture harness events, checkpoints, context deltas, and deterministic replay. |
+| [WITNESS](projects/witness/) | Capture harness events, checkpoints, context deltas, and deterministic replay. |
 
 LATTICE turns candidate context into an explainable closed context. It does not
 fetch source bytes or own provider/session execution.
@@ -91,3 +91,5 @@ APIs and crates.io publication are not yet promised.
 ## License
 
 MIT. See [`LICENSE`](LICENSE).
+
+[Project catalog](projects/README.md)
