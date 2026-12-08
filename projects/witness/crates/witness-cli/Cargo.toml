@@ -1,0 +1,9 @@
+[package]
+name = "witness-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+witness-core = { path = "../witness-core" }

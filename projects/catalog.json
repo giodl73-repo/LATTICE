@@ -1,0 +1,13 @@
+{
+  "schema": "portfolio.project-catalog.v1",
+  "portfolio": "lattice",
+  "projects": [
+    {
+      "id": "WITNESS",
+      "label": "Harness event capture and replay",
+      "path": "projects/witness",
+      "source": "https://github.com/giodl73-repo/LATTICE/tree/main/projects/witness",
+      "workbench": "https://giodl73-repo.github.io/WITNESS/"
+    }
+  ]
+}
