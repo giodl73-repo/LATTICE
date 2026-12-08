@@ -1,10 +1,11 @@
 import {ReplaySession} from './replay-session.js';
 const $=selector=>document.querySelector(selector);
 let revision=0,completed=null,playing=null,debounce=null;
+let latticeReceipt, receiptSelection=0;
 
 function stopPlayback(){clearInterval(playing);playing=null;$('#play').textContent='Play trace';}
 function clearFrame(){
- completed=null;$('#export').disabled=true;$('#raw-export').disabled=true;
+ completed=null;$('#export').disabled=true;$('#raw-export').disabled=true;$('#lattice-export').disabled=true;
  for(const id of ['events','sources','receipts'])$('#'+id).textContent='—';
  $('#validation').textContent='No current frame';$('#checkpoint').textContent='';$('#timeline').replaceChildren();
  $('#empty').hidden=false;$('#empty').textContent='No current frame. Choose a replay step or Retry engine.';
@@ -24,9 +25,13 @@ const session=new ReplaySession({
   if(state==='projecting')$('#status').textContent='Projecting the selected frame…';
  },
  onError:error,
- onResult(frame,raw,ms,input){
+ onResult(frame,raw,ms,input,handoff,receiptError){
   if(input.revision!==revision||input.step!==Number($('#step').value))return;
-  completed=Object.freeze({frame,raw,step:input.step,revision});
+  completed=Object.freeze({frame,raw,step:input.step,revision,handoff});
+  if(input.receipt){
+   $('#lattice-status').textContent=receiptError||'LATTICE result attached as context.';
+   $('#lattice-export').disabled=!handoff;
+  }
   $('#status').dataset.projectionMs=String(ms);render();
  }
 });
@@ -37,7 +42,7 @@ function invalidate(message){
 }
 function calculate(){
  const current=invalidate('Projecting the selected frame…');
- debounce=setTimeout(()=>{if(current===revision)session.submit({step:Number($('#step').value),revision:current});},60);
+ debounce=setTimeout(()=>{if(current===revision)session.submit({step:Number($('#step').value),revision:current,receipt:latticeReceipt});},60);
 }
 function currentFrame(){return completed&&completed.revision===revision&&completed.step===Number($('#step').value)?completed:null;}
 function render(){
@@ -80,6 +85,34 @@ $('#share').onclick=async()=>{
 function save(raw,name){const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('#export').onclick=()=>{const value=currentFrame();if(value)save(JSON.stringify(value.frame,null,2),'witness-public-frame.json');};
 $('#raw-export').onclick=()=>{const value=currentFrame();if(value)save(value.raw,'witness-public-frame.raw.json');};
+$('#lattice-file').onchange=async()=>{
+ const file=$('#lattice-file').files[0],selection=++receiptSelection;
+ latticeReceipt=undefined;
+ calculate();
+ if(!file){$('#lattice-status').textContent='';return;}
+ if(file.size>65536){$('#lattice-status').textContent='Choose a LATTICE algebra result up to 64 KiB.';return;}
+ $('#lattice-status').textContent='Reading LATTICE result...';
+ try{
+  const content=new TextDecoder('utf-8',{fatal:true}).decode(await file.arrayBuffer());
+  if(selection!==receiptSelection)return;
+  latticeReceipt=content;
+  if(content)calculate();
+  else $('#lattice-status').textContent='The selected file is empty.';
+ }catch{
+  if(selection===receiptSelection)$('#lattice-status').textContent='Could not read this result as UTF-8.';
+ }
+};
+$('#lattice-clear').onclick=()=>{
+ receiptSelection++;
+ latticeReceipt=undefined;
+ $('#lattice-file').value='';
+ $('#lattice-status').textContent='';
+ calculate();
+};
+$('#lattice-export').onclick=()=>{
+ const value=currentFrame();
+ if(value?.handoff)save(value.handoff,'witness-lattice-handoff.json');
+};
 const params=new URLSearchParams(location.search),step=Number(params.get('step'));
 if(params.has('step')&&Number.isInteger(step)&&step>=0&&step<=7)$('#step').value=String(step);
 const initialRevision=invalidate('Loading Rust replay engine…');

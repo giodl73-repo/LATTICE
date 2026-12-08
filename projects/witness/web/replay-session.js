@@ -41,7 +41,7 @@ export class ReplaySession{
      if(!frame.events.every(event=>event&&['id','kind','summary','receipt'].every(key=>typeof event[key]==='string')&&(event.source_pointer===null||typeof event.source_pointer==='string')))throw Error('Unreadable events');
     }catch{this.fail('Replay response could not be read. Choose Retry engine.');return;}
     clearTimeout(this.timer);this.timer=null;const input=this.active.input;this.active=null;this.stateChanged('ready');
-    this.onResult(frame,data.raw,data.ms,input);
+    this.onResult(frame,data.raw,data.ms,input,data.handoff,data.receiptError);
    };
    this.timer=setTimeout(()=>{if(current())this.fail('Replay engine loading timed out after 15 seconds. Choose Retry engine.');},INITIALIZATION_DEADLINE_MS);
    worker.postMessage({type:'init',generation});
@@ -54,7 +54,7 @@ export class ReplaySession{
   const input=this.pending;this.pending=null;const id=++this.request,generation=this.generation;
   this.active={id,input};this.stateChanged('projecting');
   this.timer=setTimeout(()=>{if(this.generation===generation&&this.active?.id===id)this.fail('Replay projection timed out after 10 seconds. Choose Retry engine.');},PROJECTION_DEADLINE_MS);
-  try{this.worker.postMessage({type:'frame',id,generation,step:input.step});}
+  try{this.worker.postMessage({type:'frame',id,generation,step:input.step,receipt:input.receipt});}
   catch{this.fail('Replay engine could not accept the selected step. Choose Retry engine.');}
  }
  stop(){this.pending=null;this.request++;this.retire();this.stateChanged('stopped');}
