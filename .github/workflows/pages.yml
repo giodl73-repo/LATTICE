@@ -79,19 +79,123 @@ jobs:
           name: lattice-algebra-parity
           path: ${{ runner.temp }}/lattice-algebra-parity
           if-no-files-found: warn
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-artifact@v4
         with:
+          name: lattice-pages
           path: dist/LATTICE
+          if-no-files-found: error
+  witness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target/witness-build
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Verify and check out the exact imported WITNESS tree
+        run: |
+          revision=9ba51c32b2a2ead9414d262c70ef9ad69adec59b
+          test "$(git rev-parse "HEAD:projects/witness")" = "$(git rev-parse "$revision^{tree}")"
+          git worktree add --detach "$RUNNER_TEMP/witness-source" "$revision"
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - name: Install tools
+        env:
+          GH_TOKEN: ${{ github.token }}
+        working-directory: ${{ runner.temp }}/witness-source
+        run: |
+          rustup show
+          archive="wasm-bindgen-0.2.127-x86_64-unknown-linux-musl.tar.gz"
+          install_dir="${RUNNER_TEMP}/wasm-bindgen-0.2.127"
+          gh release download 0.2.127 --repo wasm-bindgen/wasm-bindgen --pattern "${archive}" --dir "${RUNNER_TEMP}"
+          echo "61d4a7dc85acfa0d2354ccc0b8361928c7e52a746d17f28ebaa795ed3dc1614a  ${RUNNER_TEMP}/${archive}" | sha256sum --check
+          mkdir -p "${install_dir}"
+          tar --extract --gzip --file "${RUNNER_TEMP}/${archive}" --directory "${install_dir}" --strip-components=1
+          echo "${install_dir}" >> "${GITHUB_PATH}"
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Verify input receiver and restore original offline sources
+        working-directory: ${{ runner.temp }}/witness-source
+        run: |
+          python -B -m unittest discover -s tools -p 'test_*custody.py' -v
+          python -B -m unittest discover -s tools -p 'test_rust_build.py' -v
+          sha="$(cut -d' ' -f1 cargo-inputs/inputs.sha256)"
+          python -I -S -B tools/input_custody.py --sha256 "${sha}" --inputs "${RUNNER_TEMP}/witness-inputs" --cargo-home "${RUNNER_TEMP}/witness-cargo-home" --protect-target "${CARGO_TARGET_DIR}"
+          echo "CARGO_HOME=${RUNNER_TEMP}/witness-cargo-home" >> "${GITHUB_ENV}"
+          echo "WITNESS_INPUTS=${RUNNER_TEMP}/witness-inputs" >> "${GITHUB_ENV}"
+          echo "CARGO_NET_OFFLINE=true" >> "${GITHUB_ENV}"
+      - name: Validate Rust
+        working-directory: ${{ runner.temp }}/witness-source
+        run: |
+          cargo fmt --all -- --check
+          cargo test --locked --workspace
+          cargo run --locked -p witness-cli -- status
+          cargo run --locked -p witness-cli -- replay
+          cargo clippy --locked --workspace --all-targets -- -D warnings
+      - name: Build Pages and test browser
+        working-directory: ${{ runner.temp }}/witness-source
+        run: |
+          python tools/build-pages.py --inputs "${WITNESS_INPUTS}" --cargo-home "${CARGO_HOME}" --target "${CARGO_TARGET_DIR}"
+          python tools/check-frames.py --site dist/WITNESS --output "${RUNNER_TEMP}/witness-frame-parity" --inputs "${WITNESS_INPUTS}" --cargo-home "${CARGO_HOME}" --target "${CARGO_TARGET_DIR}"
+          npm test
+          sha="$(cut -d' ' -f1 cargo-inputs/inputs.sha256)"
+          python -I -S -B tools/input_custody.py --sha256 "${sha}" --inputs "${WITNESS_INPUTS}" --cargo-home "${CARGO_HOME}" --readback
+      - name: Rebuild complete source archive outside Git with an empty target
+        working-directory: ${{ runner.temp }}/witness-source
+        run: python -B tools/check-source-replay.py --site dist/WITNESS --output "${RUNNER_TEMP}/witness-source-replay" --browser
+      - name: Retain source replay observations
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@v7
+        with:
+          name: witness-source-replay
+          path: |
+            ${{ runner.temp }}/witness-source-replay/*.json
+            ${{ runner.temp }}/witness-source-replay/*.stdout
+            ${{ runner.temp }}/witness-source-replay/*.stderr
+            ${{ runner.temp }}/witness-source-replay/frame-parity
+          if-no-files-found: warn
+      - name: Retain full frame comparisons
+        if: always() && !cancelled()
+        uses: actions/upload-artifact@v7
+        with:
+          name: witness-frame-parity
+          path: ${{ runner.temp }}/witness-frame-parity
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@v4
+        with:
+          name: witness-pages
+          path: ${{ runner.temp }}/witness-source/dist/WITNESS
+          if-no-files-found: error
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: build
+    needs: [build, witness]
     runs-on: ubuntu-24.04
     permissions:
+      actions: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: lattice-pages
+          path: site
+      - uses: actions/download-artifact@v4
+        with:
+          name: witness-pages
+          path: site/witness
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          name: github-pages-${{ github.run_attempt }}
+          path: site
       - uses: actions/deploy-pages@v5
         id: deployment
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
