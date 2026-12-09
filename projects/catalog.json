@@ -1,6 +1,7 @@
 {
   "schema": "portfolio.project-catalog.v1",
   "portfolio": "lattice",
+  "membership_contract": { "schema": "charter.project-membership.v1" },
   "projects": [
     {
       "id": "WITNESS",
@@ -11,6 +12,7 @@
     },
     {
       "id": "TICKET",
+      "review_panel": "host",
       "label": "Synthetic support-ticket context selection",
       "path": "projects/ticket",
       "source": "https://github.com/giodl73-repo/LATTICE/tree/main/projects/ticket",
