@@ -1,6 +1,6 @@
 # Project integration
 
-LATTICE owns the context algebra and shared crates. WITNESS owns its capture and replay evidence. Preserve the workspace compatibility boundary in [maintenance](docs/MAINTENANCE.md).
+LATTICE owns the context algebra and shared crates, including [STAIRCASE](crates/staircase/). [TICKET](projects/ticket/) demonstrates bounded context selection with synthetic support data. WITNESS owns its capture and replay evidence. Preserve the workspace compatibility boundary in [maintenance](docs/MAINTENANCE.md).
 
 ## Shared operating rules
 

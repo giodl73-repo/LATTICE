@@ -11,6 +11,7 @@
 | Project | Scope | Entry point |
 | --- | --- | --- |
 | [WITNESS](../projects/witness/) | Harness event capture and replay | [Workbench](https://giodl73-repo.github.io/LATTICE/witness/) |
+| [TICKET](ticket/) | Synthetic support-ticket context selection using [STAIRCASE](../crates/staircase/) | [Source quickstart](ticket/README.md) |
 
 [Open the LATTICE workflow](https://giodl73-repo.github.io/NETWORK/journeys.html#lattice). Inspect a context receipt, then use the WITNESS sample to trace how validation and replay evidence are recorded.
 
