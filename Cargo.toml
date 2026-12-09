@@ -7,6 +7,8 @@ members = [
     "crates/lattice-registry",
     "crates/lattice-store",
     "crates/lattice-web",
+    "crates/staircase",
+    "projects/ticket",
 ]
 resolver = "2"
 

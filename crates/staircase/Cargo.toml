@@ -1,0 +1,9 @@
+[package]
+name = "staircase"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Product-neutral meet/join staircase: narrow a candidate set (meet), fold survivors into a bounded, deduplicated pack (join), and report survival efficiency."
+repository = "https://github.com/giodl73-repo/LATTICE"
+
+[dependencies]

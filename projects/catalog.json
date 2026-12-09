@@ -8,6 +8,13 @@
       "path": "projects/witness",
       "source": "https://github.com/giodl73-repo/LATTICE/tree/main/projects/witness",
       "workbench": "https://giodl73-repo.github.io/LATTICE/witness/"
+    },
+    {
+      "id": "TICKET",
+      "label": "Synthetic support-ticket context selection",
+      "path": "projects/ticket",
+      "source": "https://github.com/giodl73-repo/LATTICE/tree/main/projects/ticket",
+      "workbench": null
     }
   ]
 }
