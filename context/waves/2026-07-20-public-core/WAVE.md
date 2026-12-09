@@ -21,3 +21,13 @@ cargo clippy --workspace --all-targets -- -D warnings -A clippy::too-many-argume
 cargo test --workspace --locked
 git diff --check
 ```
+
+## Catalog membership validation
+
+On base bec041125a27e103c90618793dcb66c3b477972e, the Rust CHARTER CLI passed structural membership
+for WITNESS and TICKET. WITNESS retains its project-local panel. TICKET's
+pinned import has no local panel, so the catalog names LATTICE's panel
+as its accountable reviewer. The locked TICKET example selected the two
+documented unique references after three of four met the threshold.
+The remaining runtime and replay checks are recorded in each member's
+host-owned acceptance file.
