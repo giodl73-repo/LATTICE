@@ -1,10 +1,12 @@
 # Original locked build inputs
 
-The capsule preserves all26 original locked packages (25 registry archives and
-one complete Git source tree),981 original files and266,907 bytes of original
+The capsule preserves all 26 original locked packages (25 registry archives and
+one complete Git source tree), 981 original files and 266,907 bytes of original
 notices. SHA256 is in inputs.sha256. Compiler/tool prerequisites are separate.
 
-The original Cargo manifests and lock remain unchanged. METIS-CORE is locked to
+The capsule is bound to the workspace lock, including local packages. Adding
+STAIRCASE and TICKET changed that lock without changing third-party inputs.
+METIS-CORE is locked to
 78ae34090e043e79a206f2daffaa3889389b4790 through branch=master. The receiver
 supports that exact selector form while verifying the lock identity and original
 commit/tree/blob/mode/grant bytes. It never resolves a branch online. Cargo's
