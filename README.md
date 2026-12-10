@@ -1,14 +1,30 @@
 # LATTICE
 
-**Project portfolio.** Context algebra and auditable harness replay. Projects include WITNESS. Start with the [project catalog](projects/README.md) for source and workbenches.
+Suppose an AI task needs context from two different collections. Which pieces
+can you combine? Which evidence has to travel with them? If the budget is too
+small, can you tell what was deferred and why? LATTICE gives you a way to
+compute those decisions and inspect a receipt for the result.
+
+<a href="https://giodl73-repo.github.io/LATTICE/?budget=4"><img src="docs/images/context-budget-four.png" alt="LATTICE budget-four result retaining four context items and one bond, with six deferred records across all stages" width="820"></a>
+
+*At a budget of four items, the example retains the source pointer, policy,
+receipt, and task intent. Select the image to explore the same budget.*
+
+## Try selection, then replay
+
+Open the [context workbench](https://giodl73-repo.github.io/LATTICE/?budget=4)
+and change the grain budget. Try **Join** to combine the retained sets or
+**Meet** to keep shared items. A budget below three triggers an explicit failure
+because the sample requires its source pointer, policy, and receipt. Inspect
+the deferred work and download the Rust result to keep the record.
+
+Then try the [WITNESS replay](https://giodl73-repo.github.io/LATTICE/witness/)
+to see how a source read, edit, validation, and checkpoint appear as the sample
+advances. The [workflow walkthrough](https://giodl73-repo.github.io/NETWORK/journeys.html#lattice)
+connects these two tasks. The [project catalog](projects/README.md) also
+includes TICKET, a synthetic support-ticket selection example.
 
 [Project integration](PROJECT_INTEGRATION.md) · [Review roles](.roles/ROLE.md) · [License and source rights](LICENSE)
-
-**Auditable context algebra for AI systems.**
-
-LATTICE models context as typed grains, bonds, closed cuts, frontiers, budgets,
-packs, and receipts. It provides deterministic primitives for selecting,
-combining, explaining, and replaying the context supplied to an AI system.
 
 This public edition contains the product-neutral semantic core. It does not
 include private deployment plans, customer material, approval records, or
@@ -29,7 +45,7 @@ Sources → FLETCH → MDCROP → LATTICE → WITNESS
 | Repo | Responsibility |
 |------|----------------|
 | [FLETCH](https://github.com/giodl73-repo/FLETCH) | Acquire, verify, cache, partition, and bundle source material. |
-| [MDCROP](https://github.com/giodl73-repo/MDVIEW/tree/main/projects/mdcrop) | Index and select bounded, provenance-aware candidate context. |
+| [MDCROP](https://github.com/giodl73-repo/MDKIT/tree/main/projects/mdcrop) | Index and select bounded, provenance-aware candidate context. |
 | **LATTICE** | Apply closure, meet/join, budgets, frontiers, packs, and receipts. |
 | [WITNESS](projects/witness/) | Capture harness events, checkpoints, context deltas, and deterministic replay. |
 
