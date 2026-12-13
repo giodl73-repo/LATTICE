@@ -2,6 +2,12 @@ import {AlgebraSession} from './algebra-session.js';
 const $=selector=>document.querySelector(selector);
 const labels=['Task intent','Search design','Validation plan','Interface notes','Supporting evidence'];
 let revision=0,completed=null,debounce=null;
+let launcherState;
+function reportLauncherState(state){
+ if(window.parent===window||launcherState===state)return;
+ launcherState=state;
+ window.parent.postMessage({type:'portfolio.workbench.status.v1',project:'LATTICE',state},location.origin);
+}
 for(const side of ['left','right'])for(const[i,text]of labels.entries()){
  const label=document.createElement('label'),input=document.createElement('input');
  input.type='checkbox';input.id=`${side}-${i}`;input.disabled=true;input.checked=side==='left'?i<2:i===1||i===2;
@@ -25,7 +31,7 @@ function clearResult(){
 }
 function error(message){clearTimeout(debounce);revision++;clearResult();$('#verdict').textContent='Cannot close context';$('#status').textContent=message;}
 const session=new AlgebraSession({
- onState(state){controls(state);if(state==='initializing')$('#status').textContent='Loading Rust context engine…';if(state==='computing')$('#status').textContent='Closing context…';},
+ onState(state){controls(state);if(state==='failed')reportLauncherState('error');if(state==='initializing')$('#status').textContent='Loading Rust context engine…';if(state==='computing')$('#status').textContent='Closing context…';},
  onError:error,
  onResult(result,raw,ms,input){
   if(input.revision!==revision||!sameSelection(input,selection()))return;
@@ -41,6 +47,7 @@ const session=new AlgebraSession({
   for(const[stage,item]of entries){const li=document.createElement('li');li.textContent=`${stage}: ${item.note} (${item.item})`;$('#frontier').append(li);}
   $('#none').hidden=entries.length>0;$('#receipt').textContent=JSON.stringify({cut_hash:r.cut_hash,receipt_hash:r.receipt_hash,receipts:r.receipts},null,2);
   $('#export').disabled=false;$('#raw-export').disabled=false;controls(session.state);
+  reportLauncherState('ready');
  }
 });
 function invalidate(message){revision++;clearTimeout(debounce);session.invalidate();clearResult();controls(session.state);if(message)$('#status').textContent=message;return revision;}
