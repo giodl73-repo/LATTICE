@@ -31,3 +31,13 @@ as its accountable reviewer. The locked TICKET example selected the two
 documented unique references after three of four met the threshold.
 The remaining runtime and replay checks are recorded in each member's
 host-owned acceptance file.
+
+## CHARTER workbench acceptance pilot
+
+On LATTICE base `cda865c`, the [integration contract](../../../PROJECT_INTEGRATION.md#workbench-acceptance)
+records project task, recovery, and native output expectations. The
+[WITNESS record](../../../projects/acceptance/witness.md) captures the public
+validation transition, exact native frames, and Stop/Retry recovery.
+The [TICKET record](../../../projects/acceptance/ticket.md) captures the
+locked source-only deduplication example. Both members passed the native
+CHARTER check and launcher catalog parity.

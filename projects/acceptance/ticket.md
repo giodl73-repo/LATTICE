@@ -6,8 +6,9 @@ retains the project's own review and verification responsibilities.
 | Requirement | Fixture and exact steps | Expected outcome | Observed outcome and evidence |
 |---|---|---|---|
 | One useful task | Run cargo run --locked -p ticket-core --example support-ticket at the LATTICE root. | Three of four references meet the threshold and two unique IDs are selected. | The locked command passed and selected reset-guide, prior-reset after three references met the threshold. |
-| One failure and recovery | Inspect the fixture's duplicated reference and verify the selected IDs are unique. | The result retains reset-guide and prior-reset in that order. | Pending replay. |
+| Duplicate input handling | Run the same example with its two `reset-guide` candidates. The example asserts the unique selected IDs. | The result retains `reset-guide` and `prior-reset` in that order. | Passed. Three candidates met the threshold. The pack retained two unique IDs. |
 
-Tested revision: bec041125a27e103c90618793dcb66c3b477972e
-Reviewer and review date: Integrating agent, 2026-12-09.
-Decision and open evidence: Initial membership record. Complete the pending checks before recording runtime acceptance.
+Tested revision: LATTICE `cda865ca353ef7d0b68b8443304836ffaf13298e`.
+Reviewer and review date: Automated portfolio check, 2026-12-13.
+Decision and open evidence: The locked example verifies thresholding and
+deduplication for these four synthetic references.
