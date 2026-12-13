@@ -90,3 +90,45 @@ test('complete source and original native examples remain usable without JavaScr
   const source=await(await p.request.get('/LATTICE/source.tar.xz')).body();const {createHash}=await import('node:crypto');expect(createHash('sha256').update(source).digest('hex')).toBe(manifest.source_archive_sha256);const pending=p.waitForEvent('download');await p.getByRole('link',{name:'Python receiver and licenses'}).click();const receiver=await pending;expect(receiver.suggestedFilename()).toBe('receiver.zip');expect((await fs.readFile(await receiver.path())).subarray(0,2).toString()).toBe('PK');expect(await p.evaluate(()=>document.documentElement.scrollWidth>innerWidth)).toBe(false);
  }finally{await context.close();}
 });
+
+test('embedded readiness follows a usable result and survives budget correction', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.route('**/readiness-test', route => route.fulfill({
+    contentType:'text/html',
+    body:`<script>
+      window.states=[];
+      addEventListener('message', e => {
+        if (e.origin===location.origin && e.source===document.querySelector('iframe').contentWindow &&
+            e.data?.type==='portfolio.workbench.status.v1' && e.data.project==='LATTICE') {
+          const exported=!e.source.document.querySelector('#raw-export').disabled;
+          window.states.push({state:e.data.state,exported});
+        }
+      });
+    </script><iframe title="LATTICE" src="/LATTICE/"></iframe>`
+  }));
+  await page.route('**/*.wasm', route => route.fulfill({status:503,body:'unavailable'}));
+  await page.goto('/readiness-test');
+  const frame=page.frameLocator('iframe');
+  const states=()=>page.evaluate(()=>window.states);
+  await expect.poll(states).toEqual([{state:'error',exported:false}]);
+  await page.unroute('**/*.wasm');
+  await frame.getByRole('button',{name:'Retry engine'}).click();
+  await expect.poll(states).toEqual([{state:'error',exported:false},{state:'ready',exported:true}]);
+  const raw=async()=>{
+    const download=page.waitForEvent('download');
+    await frame.locator('#raw-export').click();
+    const chunks=[];
+    for await(const chunk of await (await download).createReadStream())chunks.push(chunk);
+    return Buffer.concat(chunks).toString();
+  };
+  const original=await raw();
+  const budget=frame.locator('#budget');
+  await budget.press('Home');
+  await expect(frame.locator('#verdict')).toHaveText('Cannot close context');
+  await expect(frame.locator('#raw-export')).toBeDisabled();
+  await budget.press('End');
+  await expect(frame.locator('#raw-export')).toBeEnabled();
+  expect(await raw()).toBe(original);
+  expect(original).toBe(rawFor(cases[0]));
+  expect(await states()).toHaveLength(2);
+});

@@ -145,3 +145,14 @@ The [LATTICE acceptance record](../../../ACCEPTANCE.md) links the deployed
 WITNESS replay and the [TICKET native example](../../../projects/acceptance/ticket.md).
 At base `84b194fc`, the reduced TICKET fixture budget tripped the expected
 assertion. Restoring the original fixture passed with both expected references.
+
+## Launcher readiness
+
+For the same-origin NETWORK embedding, the context workbench posts
+`portfolio.workbench.status.v1` with project `LATTICE`. It reports readiness
+after the first current Rust result renders and its raw download is available.
+A fatal engine failure reports an error. A domain-level budget rejection
+keeps the workbench available for correction and disables the stale download.
+The embedded browser test forces a startup failure, retries, uses the
+keyboard to reject and restore a budget, and compares the recovered download
+with the retained native frame.
