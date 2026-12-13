@@ -138,3 +138,10 @@ The original hosted baseline run42204540287 fails before browser tests because
 ubuntu-latest resolves to unsupported Ubuntu26.04 for Playwright1.58.2. The
 Ubuntu24.04-pinned candidate run42206561918 succeeds; keep the raw failure.
 Final source identity/hosted/default/live qualification remains separate.
+
+## Repository acceptance evidence
+
+The [LATTICE acceptance record](../../../ACCEPTANCE.md) links the deployed
+WITNESS replay and the [TICKET native example](../../../projects/acceptance/ticket.md).
+At base `84b194fc`, the reduced TICKET fixture budget tripped the expected
+assertion. Restoring the original fixture passed with both expected references.
