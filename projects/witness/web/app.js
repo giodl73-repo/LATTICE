@@ -2,6 +2,12 @@ import {ReplaySession} from './replay-session.js';
 const $=selector=>document.querySelector(selector);
 let revision=0,completed=null,playing=null,debounce=null;
 let latticeReceipt, receiptSelection=0;
+let launcherState;
+function reportLauncherState(state){
+ if(window.parent===window||launcherState===state)return;
+ launcherState=state;
+ window.parent.postMessage({type:'portfolio.workbench.status.v1',project:'WITNESS',state},location.origin);
+}
 
 function stopPlayback(){clearInterval(playing);playing=null;$('#play').textContent='Play trace';}
 function clearFrame(){
@@ -21,6 +27,7 @@ function error(message){clearTimeout(debounce);revision++;clearFrame();stopPlayb
 const session=new ReplaySession({
  onState(state){
   controls(state);
+  if(state==='failed')reportLauncherState('error');
   if(state==='initializing')$('#status').textContent='Loading Rust replay engine…';
   if(state==='projecting')$('#status').textContent='Projecting the selected frame…';
  },
@@ -33,6 +40,7 @@ const session=new ReplaySession({
    $('#lattice-export').disabled=!handoff;
   }
   $('#status').dataset.projectionMs=String(ms);render();
+  reportLauncherState('ready');
  }
 });
 function invalidate(message){

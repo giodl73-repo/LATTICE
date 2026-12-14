@@ -156,3 +156,11 @@ keeps the workbench available for correction and disables the stale download.
 The embedded browser test forces a startup failure, retries, uses the
 keyboard to reject and restore a budget, and compares the recovered download
 with the retained native frame.
+
+## WITNESS launcher readiness
+
+The WITNESS replay reports readiness after rendering the current native
+frame and enabling its raw download. A fatal engine failure reports an
+error. The iframe test forces a failed startup, retries, and then verifies
+that Stop and Retry preserve the selected step and evidence filter and
+recover the exact native frame.
