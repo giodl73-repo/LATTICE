@@ -161,3 +161,39 @@ test('source and exact native sample frames remain available without JavaScript'
   expect((await receiver.body()).length).toBeLessThan(100000);
  }finally{await context.close();}
 });
+
+test('embedded replay reports readiness only after publishing a native frame',async({page})=>{
+ await page.setViewportSize({width:390,height:844});
+ await page.route('**/readiness-test',route=>route.fulfill({
+  contentType:'text/html',
+  body:`<script>
+   window.states=[];
+   addEventListener('message',event=>{
+    if(event.origin===location.origin&&event.source===document.querySelector('iframe').contentWindow&&
+       event.data?.type==='portfolio.workbench.status.v1'&&event.data.project==='WITNESS'){
+     window.states.push({state:event.data.state,downloadable:!event.source.document.querySelector('#raw-export').disabled});
+    }
+   });
+  </script><iframe title="WITNESS" src="/WITNESS/?step=5"></iframe>`
+ }));
+ const wasm='**/*.wasm';
+ await page.route(wasm,route=>route.fulfill({status:503,body:'unavailable'}));
+ await page.goto('/readiness-test');
+ const frame=page.frameLocator('iframe');
+ const states=()=>page.evaluate(()=>window.states);
+ await expect.poll(states).toEqual([{state:'error',downloadable:false}]);
+ await page.unroute(wasm);
+ await frame.locator('#retry').press('Enter');
+ await expect.poll(states).toEqual([{state:'error',downloadable:false},{state:'ready',downloadable:true}]);
+ await frame.locator('#filter').selectOption('evidence');
+ await frame.locator('#stop-engine').press('Enter');
+ await expect(frame.locator('#raw-export')).toBeDisabled();
+ await frame.locator('#retry').press('Enter');
+ await expect(frame.locator('#raw-export')).toBeEnabled();
+ await expect(frame.locator('#step')).toHaveValue('5');
+ await expect(frame.locator('#filter')).toHaveValue('evidence');
+ const pending=page.waitForEvent('download');
+ await frame.locator('#raw-export').press('Enter');
+ expect(await fs.readFile(await (await pending).path(),'utf8')).toBe(nativeFrames[5]);
+ expect(await states()).toHaveLength(2);
+});
