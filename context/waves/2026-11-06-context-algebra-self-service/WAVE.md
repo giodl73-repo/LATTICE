@@ -164,3 +164,13 @@ frame and enabling its raw download. A fatal engine failure reports an
 error. The iframe test forces a failed startup, retries, and then verifies
 that Stop and Retry preserve the selected step and evidence filter and
 recover the exact native frame.
+
+## WITNESS and TICKET acceptance replay
+
+At LATTICE base `d98396c1`, the [WITNESS record](../../../projects/acceptance/witness.md#complete-published-event-replay)
+verified all eight raw frames against a fresh native control, including
+exact recovery after engine retry. The
+[TICKET source quickstart](../../../projects/ticket/README.md) ran from the
+host root with its locked dependencies. Three of four references met the
+threshold and the selected IDs were `reset-guide` and `prior-reset`.
+The project index links directly to the source exercise.

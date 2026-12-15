@@ -24,3 +24,22 @@ from TRACKER with `node scripts/check-workbench-ux.cjs <path-to-playwright>`.
 Decision and open evidence: `cargo fmt --all -- --check` and
 `cargo test --locked --workspace` passed, including 64 tests. The native
 CLI and standalone browser use their separately named synthetic fixtures.
+
+## Complete published event replay
+
+At LATTICE `d98396c13d60fd4ad32adf0be14a9b2cf5c53e3d`, build
+the native control from `projects/witness` and send frame indices 0
+through 7, one per line:
+
+    cargo +1.95.0 build --locked --release -p witness-web --example frame-control
+
+Each control line contains the raw frame in its `Ok` field. All eight
+strings matched the [published native frames](https://giodl73-repo.github.io/LATTICE/witness/native-frames.ndjson)
+and the live downloads byte for byte. At 390 CSS pixels, keyboard replay
+showed validation owed at step four and attached at step five. Stopping
+disabled the export. Retrying retained step five and the evidence filter,
+and restored its exact download.
+
+The live manifest named staged revision `cf930b41fd27c94deeec0f91a52e9bcd92e79b7c`
+and tree `7ad8bf53cb5ae4c29486cab29ba044a444c3f493`, matching the tested
+LATTICE project tree. Verified on Windows with Chromium.
