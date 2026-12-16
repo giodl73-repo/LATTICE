@@ -43,3 +43,9 @@ and restored its exact download.
 The live manifest named staged revision `cf930b41fd27c94deeec0f91a52e9bcd92e79b7c`
 and tree `7ad8bf53cb5ae4c29486cab29ba044a444c3f493`, matching the tested
 LATTICE project tree. Verified on Windows with Chromium.
+
+The hosted workbench and build guide link to the pinned LATTICE project
+tree named in the [build manifest](https://giodl73-repo.github.io/LATTICE/witness/BUILD-MANIFEST.json).
+The host verifies the staged tree before building. Source replay passes the
+manifest's owner revision back to the extracted builder so that the hosted
+pages and complete manifest can be reproduced byte for byte outside Git.

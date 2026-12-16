@@ -63,8 +63,11 @@ def main():
         raise ValueError('Replay was not received outside Git with new inputs/home/empty target')
     if snapshot(source) != (original_files, original_source):
         raise ValueError('Received complete original source differs')
-    run('build-empty-target', [sys.executable, '-B', source/'tools/build-pages.py',
-        '--inputs', inputs, '--cargo-home', home, '--target', target], source)
+    build = [sys.executable, '-B', source/'tools/build-pages.py',
+             '--inputs', inputs, '--cargo-home', home, '--target', target]
+    if 'owner_commit' in manifest:
+        build.extend(['--lattice-owner', manifest['owner_commit']])
+    run('build-empty-target', build, source)
     rebuilt = source/'dist/WITNESS'
     def inventory(directory):
         return {p.relative_to(directory).as_posix():(p.stat().st_size, digest(p.read_bytes()))

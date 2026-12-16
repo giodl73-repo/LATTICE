@@ -3,6 +3,7 @@ import argparse
 import io
 import json
 import os
+import re
 import subprocess
 import zipfile
 from pathlib import Path
@@ -49,7 +50,13 @@ def main():
     parser.add_argument("--inputs",type=Path,required=True,help="New or verified original source input folder outside this checkout")
     parser.add_argument("--cargo-home",type=Path,required=True,help="New or verified owned Cargo home outside this checkout")
     parser.add_argument("--target",type=Path,default=Path(os.environ.get('CARGO_TARGET_DIR',ROOT/'target')))
+    parser.add_argument("--lattice-owner", help="Verified LATTICE commit that supplied this project tree")
     args = parser.parse_args()
+    source_url = 'https://github.com/giodl73-repo/WITNESS'
+    if args.lattice_owner is not None:
+        if not re.fullmatch(r'[0-9a-f]{40}', args.lattice_owner):
+            parser.error('--lattice-owner requires a full lowercase Git commit ID')
+        source_url = f'https://github.com/giodl73-repo/LATTICE/tree/{args.lattice_owner}/projects/witness'
     output = destination(args.output)
     if output == ROOT / "dist" or ROOT / "dist" not in output.parents:
         raise ValueError("Output must be a directory inside dist")
@@ -87,7 +94,8 @@ def main():
     for name in ("style.css", "app.js", "replay-session.js", "worker.js"):
         (runtime/name).write_bytes(files['web/'+name][0])
     substitutions = {'@@RUNTIME@@':runtime_relative, '@@COMMIT@@':source_manifest['commit'],
-                     '@@SOURCE_SHA@@':digest(source_archive), '@@RECEIVER_SHA@@':digest(receiver)}
+                     '@@SOURCE_SHA@@':digest(source_archive), '@@RECEIVER_SHA@@':digest(receiver),
+                     '@@SOURCE_URL@@':source_url}
     for name in ('index.html', 'build.html'):
         template = files['web/'+name][0].decode('utf-8')
         for key, value in substitutions.items():
@@ -111,6 +119,8 @@ def main():
                     source_files=source_manifest['files'], files=published,
                     original_inputs=policy, toolchain='1.95.0', wasm_bindgen='0.2.127',
                     manifest_scope='Every other published regular file; manifest excludes itself', budget_bytes=5_000_000)
+    if args.lattice_owner is not None:
+        manifest.update(owner_commit=args.lattice_owner, repository=source_url)
     (output/'BUILD-MANIFEST.json').write_bytes(encoded(manifest))
     size = sum(path.stat().st_size for path in output.rglob("*") if path.is_file())
     if size >= 5_000_000:

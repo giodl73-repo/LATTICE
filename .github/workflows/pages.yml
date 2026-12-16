@@ -150,7 +150,7 @@ jobs:
       - name: Build Pages and test browser
         working-directory: ${{ runner.temp }}/witness-source
         run: |
-          python tools/build-pages.py --inputs "${WITNESS_INPUTS}" --cargo-home "${CARGO_HOME}" --target "${CARGO_TARGET_DIR}"
+          python tools/build-pages.py --inputs "${WITNESS_INPUTS}" --cargo-home "${CARGO_HOME}" --target "${CARGO_TARGET_DIR}" --lattice-owner "${GITHUB_SHA}"
           python tools/check-frames.py --site dist/WITNESS --output "${RUNNER_TEMP}/witness-frame-parity" --inputs "${WITNESS_INPUTS}" --cargo-home "${CARGO_HOME}" --target "${CARGO_TARGET_DIR}"
           npm test
           sha="$(cut -d' ' -f1 cargo-inputs/inputs.sha256)"
