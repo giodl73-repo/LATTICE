@@ -7,3 +7,6 @@ description = "Product-neutral meet/join staircase: narrow a candidate set (meet
 repository = "https://github.com/giodl73-repo/LATTICE"
 
 [dependencies]
+
+[package.metadata.bick]
+role = "kit"
