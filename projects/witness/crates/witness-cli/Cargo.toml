@@ -7,3 +7,6 @@ repository.workspace = true
 
 [dependencies]
 witness-core = { path = "../witness-core" }
+
+[package.metadata.bick]
+role = "binary"

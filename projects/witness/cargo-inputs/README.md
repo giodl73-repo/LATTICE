@@ -15,7 +15,7 @@ from original input files. Full original source/config readback follows builds.
 From a trusted complete source checkout/receipt, use new external directories:
 
 ```sh
-python -I -S -B tools/input_custody.py --sha256 c4898b39483a85c7734e8ea66204f826afc8bd6b08182e9714efc488de63c749 --inputs /new/witness-inputs --cargo-home /new/witness-cargo-home --protect-target /compiled-target
+python -I -S -B tools/input_custody.py --sha256 60484f57e43d1c1d5f1236d55498fb1729fa35b47961b16921d2751181a18b7a --inputs /new/witness-inputs --cargo-home /new/witness-cargo-home --protect-target /compiled-target
 ```
 
 `tools/build-pages.py` restores or verifies the same owned pair automatically

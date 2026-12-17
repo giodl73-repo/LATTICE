@@ -11,3 +11,6 @@ wasm=["dep:wasm-bindgen"]
 witness-core={path="../witness-core"}
 serde_json="1"
 wasm-bindgen={version="=0.2.127",optional=true}
+
+[package.metadata.bick]
+role = "binary"
