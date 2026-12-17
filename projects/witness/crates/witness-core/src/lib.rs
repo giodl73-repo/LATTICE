@@ -1,42 +1,6 @@
 #![forbid(unsafe_code)]
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum HarnessEventKind {
-    BootstrapContext,
-    UserTurn,
-    FileRead,
-    FileEdit,
-    Validation,
-    Checkpoint,
-    Rehydrate,
-    ContextDelta,
-    LatticeOperation,
-}
-
-impl HarnessEventKind {
-    pub fn as_str(self) -> &'static str {
-        match self {
-            Self::BootstrapContext => "bootstrap_context",
-            Self::UserTurn => "user_turn",
-            Self::FileRead => "file_read",
-            Self::FileEdit => "file_edit",
-            Self::Validation => "validation",
-            Self::Checkpoint => "checkpoint",
-            Self::Rehydrate => "rehydrate",
-            Self::ContextDelta => "context_delta",
-            Self::LatticeOperation => "lattice_operation",
-        }
-    }
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct HarnessEvent {
-    pub id: &'static str,
-    pub kind: HarnessEventKind,
-    pub summary: &'static str,
-    pub source_pointer: Option<&'static str>,
-    pub receipt: &'static str,
-}
+pub use witness_contract::{HarnessEvent, HarnessEventKind, VisualContextEvent};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct HarnessReplay {
@@ -690,15 +654,6 @@ pub struct VisualContextReport {
     pub saved_chunk_count: usize,
     pub frontier_count: usize,
     pub events: Vec<VisualContextEvent>,
-}
-
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct VisualContextEvent {
-    pub id: &'static str,
-    pub motion: &'static str,
-    pub lattice_contract: &'static str,
-    pub user_feedback: &'static str,
-    pub shape: &'static str,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -2545,7 +2500,7 @@ impl VisualContextReport {
         let events = self
             .events
             .iter()
-            .map(VisualContextEvent::to_json)
+            .map(visual_context_event_json)
             .collect::<Vec<_>>()
             .join(",");
         format!(
@@ -2574,25 +2529,23 @@ impl VisualContextReport {
     }
 }
 
-impl VisualContextEvent {
-    fn to_json(&self) -> String {
-        format!(
-            concat!(
-                "{{",
-                "\"id\":\"{}\",",
-                "\"motion\":\"{}\",",
-                "\"lattice_contract\":\"{}\",",
-                "\"user_feedback\":\"{}\",",
-                "\"shape\":\"{}\"",
-                "}}"
-            ),
-            escape_json(self.id),
-            escape_json(self.motion),
-            escape_json(self.lattice_contract),
-            escape_json(self.user_feedback),
-            escape_json(self.shape)
-        )
-    }
+fn visual_context_event_json(event: &VisualContextEvent) -> String {
+    format!(
+        concat!(
+            "{{",
+            "\"id\":\"{}\",",
+            "\"motion\":\"{}\",",
+            "\"lattice_contract\":\"{}\",",
+            "\"user_feedback\":\"{}\",",
+            "\"shape\":\"{}\"",
+            "}}"
+        ),
+        escape_json(event.id),
+        escape_json(event.motion),
+        escape_json(event.lattice_contract),
+        escape_json(event.user_feedback),
+        escape_json(event.shape)
+    )
 }
 
 impl VisualShapeCatalog {
@@ -3058,7 +3011,7 @@ impl HarnessReplay {
         let events = self
             .events
             .iter()
-            .map(HarnessEvent::to_json)
+            .map(harness_event_json)
             .collect::<Vec<_>>()
             .join(",");
         format!(
@@ -3091,25 +3044,23 @@ impl HarnessReplay {
     }
 }
 
-impl HarnessEvent {
-    fn to_json(&self) -> String {
-        format!(
-            concat!(
-                "{{",
-                "\"id\":\"{}\",",
-                "\"kind\":\"{}\",",
-                "\"summary\":\"{}\",",
-                "\"source_pointer\":{},",
-                "\"receipt\":\"{}\"",
-                "}}"
-            ),
-            escape_json(self.id),
-            self.kind.as_str(),
-            escape_json(self.summary),
-            optional_json_string(self.source_pointer),
-            escape_json(self.receipt)
-        )
-    }
+fn harness_event_json(event: &HarnessEvent) -> String {
+    format!(
+        concat!(
+            "{{",
+            "\"id\":\"{}\",",
+            "\"kind\":\"{}\",",
+            "\"summary\":\"{}\",",
+            "\"source_pointer\":{},",
+            "\"receipt\":\"{}\"",
+            "}}"
+        ),
+        escape_json(event.id),
+        event.kind.as_str(),
+        escape_json(event.summary),
+        optional_json_string(event.source_pointer),
+        escape_json(event.receipt)
+    )
 }
 
 pub fn claude_session_fixture() -> HarnessReplay {

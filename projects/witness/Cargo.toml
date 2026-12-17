@@ -1,6 +1,7 @@
 [workspace]
 members = [
     "crates/witness-core",
+    "crates/witness-contract",
     "crates/witness-cli",
     "crates/witness-web",
 ]

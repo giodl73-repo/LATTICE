@@ -6,6 +6,7 @@ license.workspace = true
 repository.workspace = true
 
 [dependencies]
+witness-contract = { path = "../witness-contract" }
 
 [package.metadata.bick]
 role = "implementation"
