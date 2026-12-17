@@ -11,3 +11,6 @@ publish.workspace = true
 
 [lints]
 workspace = true
+
+[package.metadata.bick]
+role = "contract"
