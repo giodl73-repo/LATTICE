@@ -12,3 +12,6 @@ lattice-model = { path = "../lattice-model" }
 
 [lints]
 workspace = true
+
+[package.metadata.bick]
+role = "implementation"

@@ -183,8 +183,12 @@ and store. The registry re-exports its existing public types. The
 store consumes the model directly and continues to read legacy
 nine-column custody rows using the same migration sentinel.
 
-BICK confirms the removed store-to-registry edge. The root workspace
-has no disallowed normal dependency findings and five roles still
-require review. The fresh worktree passed formatting, locked offline
-strict workspace Clippy, and all 88 locked offline workspace tests.
-Hosted release replay remains pending.
+BICK enforcement passed with roles declared for all nine workspace
+members. TICKET's contract uses STAIRCASE only in its executable
+example, so the dependency is a Cargo development declaration.
+
+The first hosted build rejected the capsule's old Cargo.lock identity.
+The refreshed capsule binds the new lock and preserves all 26 embedded
+source archives byte for byte. The fresh worktree passed formatting,
+strict Clippy, 88 locked offline workspace tests, and 37 capsule
+custody and build-input tests. Hosted release replay remains pending.
