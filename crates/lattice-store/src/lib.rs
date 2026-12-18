@@ -7,12 +7,12 @@ use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
+use lattice_model::source_records::{
+    IngestOutcome, IngestReceipt, IngestRecord, SourcePointer, SOURCE_POINTER_LEGACY_CUSTODY_FIELD,
+};
 use lattice_model::{
     Bond, BondKind, ClosedCut, ClosureReceipt, ContextPack, CutId, Grain, GrainId, GrainKind,
     PressPublicationFrame, PromptFrame,
-};
-use lattice_registry::{
-    IngestOutcome, IngestReceipt, IngestRecord, SourcePointer, SOURCE_POINTER_LEGACY_CUSTODY_FIELD,
 };
 
 const GENERATION_FILE: &str = "generation";
@@ -2055,7 +2055,7 @@ fn source_pointer_row(pointer: &SourcePointer) -> String {
 ///   added by the L06 follow-on (`refresh_status`, `refresh_check`,
 ///   `custody_owner`, `custody_distributor`) are filled with the documented
 ///   migration sentinel
-///   [`lattice_registry::SOURCE_POINTER_LEGACY_CUSTODY_FIELD`] so existing
+///   [`lattice_model::source_records::SOURCE_POINTER_LEGACY_CUSTODY_FIELD`] so existing
 ///   workspaces keep loading without rewriting.
 ///
 /// Any other column count is reported as `InvalidRegistryRow`.
@@ -3680,19 +3680,19 @@ fontes:legacy-row\tgiodl73-repo/FONTES\tfontes:legacy-row\t.fletch\\registries\\
         // not silent.
         assert_eq!(
             pointer.refresh_status,
-            lattice_registry::SOURCE_POINTER_LEGACY_CUSTODY_FIELD
+            lattice_model::source_records::SOURCE_POINTER_LEGACY_CUSTODY_FIELD
         );
         assert_eq!(
             pointer.refresh_check,
-            lattice_registry::SOURCE_POINTER_LEGACY_CUSTODY_FIELD
+            lattice_model::source_records::SOURCE_POINTER_LEGACY_CUSTODY_FIELD
         );
         assert_eq!(
             pointer.custody_owner,
-            lattice_registry::SOURCE_POINTER_LEGACY_CUSTODY_FIELD
+            lattice_model::source_records::SOURCE_POINTER_LEGACY_CUSTODY_FIELD
         );
         assert_eq!(
             pointer.custody_distributor,
-            lattice_registry::SOURCE_POINTER_LEGACY_CUSTODY_FIELD
+            lattice_model::source_records::SOURCE_POINTER_LEGACY_CUSTODY_FIELD
         );
 
         fs::remove_dir_all(path).expect("temporary workspace should be removable");

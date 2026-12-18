@@ -174,3 +174,17 @@ exact recovery after engine retry. The
 host root with its locked dependencies. Three of four references met the
 threshold and the selected IDs were `reset-guide` and `prior-reset`.
 The project index links directly to the source exercise.
+
+## BICK source record ownership
+
+On LATTICE base fc68455, lattice-model owns the source pointer,
+ingest record, receipt, and validation types shared by the registry
+and store. The registry re-exports its existing public types. The
+store consumes the model directly and continues to read legacy
+nine-column custody rows using the same migration sentinel.
+
+BICK confirms the removed store-to-registry edge. The root workspace
+has no disallowed normal dependency findings and five roles still
+require review. The fresh worktree passed formatting, locked offline
+strict workspace Clippy, and all 88 locked offline workspace tests.
+Hosted release replay remains pending.
