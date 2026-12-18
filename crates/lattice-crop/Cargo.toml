@@ -12,3 +12,6 @@ metis-core = { git = "https://github.com/giodl73-repo/METIS-CORE.git", branch = 
 
 [lints]
 workspace = true
+
+[package.metadata.bick]
+role = "implementation"

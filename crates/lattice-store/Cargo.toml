@@ -9,7 +9,9 @@ publish.workspace = true
 
 [dependencies]
 lattice-model = { path = "../lattice-model" }
-lattice-registry = { path = "../lattice-registry" }
 
 [lints]
 workspace = true
+
+[package.metadata.bick]
+role = "implementation"

@@ -174,3 +174,21 @@ exact recovery after engine retry. The
 host root with its locked dependencies. Three of four references met the
 threshold and the selected IDs were `reset-guide` and `prior-reset`.
 The project index links directly to the source exercise.
+
+## BICK source record ownership
+
+On LATTICE base fc68455, lattice-model owns the source pointer,
+ingest record, receipt, and validation types shared by the registry
+and store. The registry re-exports its existing public types. The
+store consumes the model directly and continues to read legacy
+nine-column custody rows using the same migration sentinel.
+
+BICK enforcement passed with roles declared for all nine workspace
+members. TICKET's contract uses STAIRCASE only in its executable
+example, so the dependency is a Cargo development declaration.
+
+The first hosted build rejected the capsule's old Cargo.lock identity.
+The refreshed capsule binds the new lock and preserves all 26 embedded
+source archives byte for byte. The fresh worktree passed formatting,
+strict Clippy, 88 locked offline workspace tests, and 37 capsule
+custody and build-input tests. Hosted release replay remains pending.

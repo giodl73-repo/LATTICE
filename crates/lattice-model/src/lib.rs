@@ -2,6 +2,8 @@
 
 use std::collections::BTreeSet;
 
+pub mod source_records;
+
 #[derive(Clone, Debug, Eq, PartialEq, Ord, PartialOrd, Hash)]
 pub struct GrainId(String);
 
